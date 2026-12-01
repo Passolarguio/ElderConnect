@@ -29,7 +29,7 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwt, UserRepository users)
             throws Exception {
         return http
-                .csrf(csrf -> csrf.disable()) // Bearer token em header; nao utiliza cookies de sessao.
+                .csrf(csrf -> csrf.disable()) // Bearer nas APIs; OriginGuard protege endpoints com refresh cookie.
                 .cors(Customizer.withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .formLogin(form -> form.disable())
@@ -37,7 +37,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/health", "/api/health/database",
-                                "/api/auth/register", "/api/auth/login").permitAll()
+                                "/api/auth/register", "/api/auth/login",
+                                "/api/auth/refresh", "/api/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/events", "/api/events/**").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
@@ -59,7 +60,7 @@ public class SecurityConfig {
                 .map(String::trim).filter(s -> !s.isEmpty()).toList());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
-        config.setAllowCredentials(false);
+        config.setAllowCredentials(true); // exigido pelo refresh cookie HttpOnly no React
         var source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", config);
         return source;

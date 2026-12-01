@@ -29,11 +29,11 @@ public class JwtService {
     private final Duration lifetime;
 
     public JwtService(@Value("${JWT_SECRET:}") String base64Secret,
-                      @Value("${JWT_TTL_HOURS:8}") long ttlHours) {
-        if (ttlHours < 1 || ttlHours > 72) {
-            throw new IllegalArgumentException("JWT_TTL_HOURS deve ficar entre 1 e 72.");
+                      @Value("${JWT_TTL_MINUTES:15}") long ttlMinutes) {
+        if (ttlMinutes < 1 || ttlMinutes > 1440) {
+            throw new IllegalArgumentException("JWT_TTL_MINUTES deve ficar entre 1 e 1440.");
         }
-        lifetime = Duration.ofHours(ttlHours);
+        lifetime = Duration.ofMinutes(ttlMinutes);
         byte[] bytes;
         if (base64Secret == null || base64Secret.isBlank()) {
             bytes = new byte[32];
