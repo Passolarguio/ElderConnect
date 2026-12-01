@@ -14,7 +14,7 @@ export default function AppShell(){
    <nav className="desktop-nav" aria-label="Navegação principal">{nav.map(({to,label,icon:Icon})=><NavLink end={to==='/inicio'||to==='/organizador'} key={to} className={({isActive})=>`nav-item ${isActive?'active':''}`} to={to}><Icon size={20}/>{label}</NavLink>)}</nav>
    <div className="sidebar-bottom">
     <div className="community-note"><span>🌿</span><strong>Conexões que transformam</strong><small>Descubra experiências na sua comunidade.</small></div>
-    <button className="nav-item exit" onClick={async()=>{await logout();navigate('/');}}><LogOut size={19}/> Sair da conta</button>
+    <button className="nav-item exit" onClick={async()=>{try{await logout();navigate('/');}catch(e){notify(e.message||'Nao foi possivel encerrar a sessao.');}}}><LogOut size={19}/> Sair da conta</button>
    </div>
   </aside>
   <div className="workspace">
