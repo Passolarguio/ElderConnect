@@ -3,6 +3,7 @@ package br.com.elderconnect.config;
 import br.com.elderconnect.repository.UserRepository;
 import br.com.elderconnect.security.JwtAuthenticationFilter;
 import br.com.elderconnect.security.JwtService;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -35,6 +36,7 @@ public class SecurityConfig {
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/health", "/api/health/database",
                                 "/api/auth/register", "/api/auth/login",
