@@ -11,7 +11,23 @@ export default function AuthPage({defaultMode='register'}){
  const {user,register,login,busy,isDemo,notice}=useApp();const navigate=useNavigate();
  useEffect(()=>{if(user)navigate(nextScreen(user),{replace:true});},[user,navigate]);
  // A tela de abertura aparece somente na primeira visita, sem bloquear o cadastro.
- useEffect(()=>{if(!sessionStorage.getItem('elderconnect.splash')){setSplash(true);sessionStorage.setItem('elderconnect.splash','1');const t=setTimeout(()=>setSplash(false),1150);return ()=>clearTimeout(t);}},[]);
+ 
+useEffect(() => {
+  if (sessionStorage.getItem('elderconnect.splash') === '1') {
+    setSplash(false);
+    return;
+  }
+
+  setSplash(true);
+
+  const timer = setTimeout(() => {
+    sessionStorage.setItem('elderconnect.splash', '1');
+    setSplash(false);
+  }, 1150);
+
+  return () => clearTimeout(timer);
+}, []);
+
  const isRegister=mode==='register';
  function change(field,value){setValues(v=>({...v,[field]:value}));setErrors(e=>({...e,[field]:null}));}
  function switchMode(next){setMode(next);setErrors({});setValues(v=>({...v,password:'',confirm:''}));}
