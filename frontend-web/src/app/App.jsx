@@ -6,6 +6,7 @@ import {ProfileSetupPage,InterestsPage} from '../pages/OnboardingPages.jsx';
 import {HomePage,ExplorePage} from '../pages/DiscoverPages.jsx';
 import {EventPage,MyEventsPage} from '../pages/EventPages.jsx';
 import {OrganizerDashboard,CreateEventPage} from '../pages/OrganizerPages.jsx';
+import OrganizerAttendeesPage from '../pages/OrganizerAttendeesPage.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
 import AppShell from '../components/AppShell.jsx';
 function Guard({children,role}){const {user,booting}=useApp();if(booting)return <FullLoader/>;if(!user)return <Navigate to="/" replace/>;if(role&&user.role!==role)return <Navigate to={nextScreen(user)} replace/>;return children;}
@@ -24,6 +25,7 @@ function RouteTree(){return <Routes>
   <Route path="/perfil" element={<ProfilePage/>}/>
   <Route path="/organizador" element={<Guard role="ORGANIZER"><OrganizerDashboard/></Guard>}/>
   <Route path="/organizador/novo-evento" element={<Guard role="ORGANIZER"><CreateEventPage/></Guard>}/>
+  <Route path="/organizador/participantes" element={<Guard role="ORGANIZER"><OrganizerAttendeesPage/></Guard>}/>
  </Route><Route path="*" element={<NotFound/>}/>
  </Routes>}
 export default function App(){const Router=window.location.hostname.endsWith('.github.io')?HashRouter:BrowserRouter;return <Router><AppProvider><RouteTree/></AppProvider></Router>}

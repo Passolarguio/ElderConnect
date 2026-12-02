@@ -1,10 +1,10 @@
 import {NavLink,Outlet,useLocation,useNavigate} from 'react-router-dom';
-import {CalendarCheck,Compass,Heart,House,LogOut,PlusCircle,Search,Settings,UserCircle2,LayoutDashboard,MapPin,Menu} from 'lucide-react';
+import {CalendarCheck,Compass,Heart,House,LogOut,PlusCircle,Search,Settings,UserCircle2,LayoutDashboard,MapPin,Menu,UsersRound} from 'lucide-react';
 import {useApp} from '../app/AppContext.jsx';
 import {getInitials} from '../domain/recommendations.js';
 import Logo from './Logo.jsx';
 const userNav=[{to:'/inicio',label:'Início',icon:House},{to:'/explorar',label:'Explorar',icon:Compass},{to:'/favoritos',label:'Favoritos',icon:Heart},{to:'/minhas-inscricoes',label:'Inscrições',icon:CalendarCheck},{to:'/perfil',label:'Meu perfil',icon:UserCircle2}];
-const organizerNav=[{to:'/organizador',label:'Painel',icon:LayoutDashboard},{to:'/organizador/novo-evento',label:'Criar evento',icon:PlusCircle},{to:'/explorar',label:'Explorar',icon:Compass},{to:'/perfil',label:'Meu perfil',icon:UserCircle2}];
+const organizerNav=[{to:'/organizador',label:'Painel',icon:LayoutDashboard},{to:'/organizador/novo-evento',label:'Criar evento',icon:PlusCircle},{to:'/organizador/participantes',label:'Participantes',icon:UsersRound},{to:'/explorar',label:'Explorar',icon:Compass},{to:'/perfil',label:'Meu perfil',icon:UserCircle2}];
 export default function AppShell(){
  const {user,logout,isDemo,notice,notify}=useApp();const navigate=useNavigate(),location=useLocation();const nav=user?.role==='ORGANIZER'?organizerNav:userNav;
  return <div className="shell">

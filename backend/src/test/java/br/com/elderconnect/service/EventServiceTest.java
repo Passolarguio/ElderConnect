@@ -7,6 +7,7 @@ import br.com.elderconnect.model.Role;
 import br.com.elderconnect.model.User;
 import br.com.elderconnect.repository.CategoryRepository;
 import br.com.elderconnect.repository.EventRepository;
+import br.com.elderconnect.repository.EventRegistrationRepository;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -24,7 +25,8 @@ import static org.mockito.Mockito.*;
 class EventServiceTest {
     EventRepository repository = mock(EventRepository.class);
     CategoryRepository categories = mock(CategoryRepository.class);
-    EventService service = new EventService(repository, categories);
+    EventRegistrationRepository registrations = mock(EventRegistrationRepository.class);
+    EventService service = new EventService(repository, categories, registrations);
 
     User person(Role role) {
         User user = new User("Organizador Teste", "org@example.test", "hash", role);

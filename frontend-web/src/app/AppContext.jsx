@@ -80,16 +80,17 @@ export function AppProvider({children}){
  });}
  async function joinEvent(eventId){return run(async()=>{
    if(isDemo)await service.registerForEvent(user.id,eventId);else await service.registerForEvent(token,eventId);
-   setRegistrations(old=>[...new Set([...old,eventId])]);notify('Inscricao realizada!');
+   await fetchData(user,token);notify('Inscricao realizada!');
  });}
  async function cancelRegistration(eventId){return run(async()=>{
    if(isDemo)await service.cancelRegistration(user.id,eventId);else await service.cancelRegistration(token,eventId);
-   setRegistrations(old=>old.filter(id=>id!==eventId));notify('Inscricao cancelada.');
+   await fetchData(user,token);notify('Inscricao cancelada.');
  });}
+ async function getEventAttendees(eventId){return isDemo?Promise.resolve([]):service.getEventAttendees(token,eventId);}
  async function publishEvent(payload){return run(async()=>{
    const created=isDemo?await service.createEvent(user.id,user.name,payload):await service.createEvent(token,payload);
    await fetchData(user,token);notify('Evento publicado!');return created;
  });}
- const value=useMemo(()=>({user,token,events,recommendations,favorites,registrations,booting,busy,notice,notify,isDemo,register,login,logout,saveProfile,saveInterests,toggleFavorite,joinEvent,cancelRegistration,publishEvent,refresh:()=>fetchData()}),[user,token,events,recommendations,favorites,registrations,booting,busy,notice]);
+ const value=useMemo(()=>({user,token,events,recommendations,favorites,registrations,booting,busy,notice,notify,isDemo,register,login,logout,saveProfile,saveInterests,toggleFavorite,joinEvent,cancelRegistration,publishEvent,getEventAttendees,refresh:()=>fetchData()}),[user,token,events,recommendations,favorites,registrations,booting,busy,notice]);
  return <Context.Provider value={value}>{children}</Context.Provider>;
 }

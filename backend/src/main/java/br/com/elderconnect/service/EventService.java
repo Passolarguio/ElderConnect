@@ -8,6 +8,7 @@ import br.com.elderconnect.model.Role;
 import br.com.elderconnect.model.User;
 import br.com.elderconnect.repository.CategoryRepository;
 import br.com.elderconnect.repository.EventRepository;
+import br.com.elderconnect.repository.EventRegistrationRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URI;
@@ -25,10 +26,13 @@ public class EventService {
     private static final BigDecimal MAX_PRICE = new BigDecimal("99999999.99");
     private final EventRepository events;
     private final CategoryRepository categories;
+    private final EventRegistrationRepository registrations;
 
-    public EventService(EventRepository events, CategoryRepository categories) {
+    public EventService(EventRepository events, CategoryRepository categories,
+            EventRegistrationRepository registrations) {
         this.events = events;
         this.categories = categories;
+        this.registrations = registrations;
     }
 
     @Transactional
@@ -62,21 +66,25 @@ public class EventService {
         var event = new Event(user, categoryId, title, description, input.startsAt(),
                 city, neighborhood, address, input.capacity(),
                 input.price().setScale(2, RoundingMode.UNNECESSARY), image);
-        return EventResponse.from(events.saveAndFlush(event));
+        return response(events.saveAndFlush(event));
     }
 
     @Transactional(readOnly = true)
     public List<EventResponse> listPublished() {
         return events.findByStatusAndStartsAtAfterOrderByStartsAtAsc(PUBLISHED, Instant.now())
-                .stream().map(EventResponse::from).toList();
+                .stream().map(this::response).toList();
     }
 
     @Transactional(readOnly = true)
     public EventResponse findPublished(UUID eventId) {
         return events.findByIdAndStatus(eventId, PUBLISHED)
-                .map(EventResponse::from)
+                .map(this::response)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,
                         "EVENT_NOT_FOUND", "Evento nao encontrado."));
+    }
+
+    private EventResponse response(Event event) {
+        return EventResponse.from(event, registrations.countByEvent_IdAndStatus(event.getId(), "ACTIVE"));
     }
 
     private static String required(String text, String label, int min, int max) {

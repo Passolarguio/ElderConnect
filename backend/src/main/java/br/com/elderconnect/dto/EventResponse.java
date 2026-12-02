@@ -26,13 +26,15 @@ public record EventResponse(
         String image,
         String status
 ) {
-    public static EventResponse from(Event event) {
+    public static EventResponse from(Event event) {return from(event, 0);}
+
+    public static EventResponse from(Event event, long activeRegistrations) {
         return new EventResponse(event.getId(), event.getOrganizer().getId(),
                 event.getOrganizer().getName(), event.getTitle(), event.getDescription(),
                 event.getCategoryId(), event.getStartsAt(), event.getCity(),
                 event.getNeighborhood(), event.getState(), event.getAddress(),
                 event.getLatitude(), event.getLongitude(), event.getCapacity(),
-                0, event.getPrice(), event.getImage() == null ? "" : event.getImage(),
+                Math.toIntExact(activeRegistrations), event.getPrice(), event.getImage() == null ? "" : event.getImage(),
                 event.getStatus());
     }
 }

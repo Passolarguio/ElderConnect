@@ -99,6 +99,7 @@ export function createHttpApi({baseUrl='http://localhost:8080',fetchImpl=fetch}=
     },
     setInterests:(token,interests)=>request('/users/me/interests',{method:'PUT',token,body:{interestIds:interests}}),
     getEvents:()=>request('/events',{retryAuth:false}),
+    getEventAttendees:(token,id)=>request(`/events/${encodeURIComponent(id)}/registrations`,{token}),
     getRecommendations:token=>request('/recommendations',{token}),
     getFavorites:token=>request('/users/me/favorites',{token}),
     toggleFavorite:(token,id,exists)=>request(`/users/me/favorites/${encodeURIComponent(id)}`,{method:exists?'DELETE':'POST',token}),
