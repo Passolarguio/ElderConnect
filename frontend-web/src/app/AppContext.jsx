@@ -28,7 +28,7 @@ export function AppProvider({children}){
   setRecommendations(list.map(r=>r.event?{...r.event,recommendationScore:r.score,recommendationReason:r.reason}:r));
   setFavorites(Array.isArray(favs)?favs:favs?.eventIds||[]);
   setRegistrations(Array.isArray(regs)?regs:regs?.eventIds||[]);
-  if(results.some(r=>r.status==='rejected'))notify('Alguns recursos ainda nao estao disponiveis na API.');
+  if(results[0].status==='rejected')notify('Nao foi possivel carregar eventos. Confira a conexao com a API.');
  }
  useEffect(()=>{
   let active=true;
