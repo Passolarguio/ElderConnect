@@ -12,6 +12,7 @@ import {Home,Explore} from './src/screens/Discover';
 import Detail from './src/screens/Detail';
 import MyEvents from './src/screens/MyEvents';
 import {Organizer,Publish} from './src/screens/Organizer';
+import OrganizerAttendees from './src/screens/OrganizerAttendees';
 import Profile from './src/screens/Profile';
 import {colors} from './src/theme';
 const Stack=createNativeStackNavigator(),Tab=createBottomTabNavigator();
@@ -39,6 +40,7 @@ function Root(){const {user,booting}=useApp();const [opening,setOpening]=useStat
    <Stack.Screen name="Tabs" component={MainTabs}/>
    <Stack.Screen name="EventDetail" component={Detail}/>
    <Stack.Screen name="Publish" component={Publish}/>
+   <Stack.Screen name="Attendees" component={OrganizerAttendees}/>
    {user?.role==='USER'&&<Stack.Screen name="Interests" component={Interests}/>}</>}
  </Stack.Navigator></NavigationContainer>;
 }
