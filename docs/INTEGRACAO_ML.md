@@ -1,41 +1,51 @@
-# Integração do classificador — Spring Boot ↔ Python
+# Integração 03K — Spring Boot ↔ Python Machine Learning
 
-Sugestão técnica de contrato interno (a negociar com o time de ML). O frontend **nunca** faz chamadas diretas para a API Python; Spring faz a ponte.
+## Estado real da implementação (02/12/2026)
 
-`POST /predict` na API Python (FastAPI ou serviço equivalente):
+- Backend Java: `GET /api/recommendations`, somente `USER` autenticado, consulta eventos publicados futuros com vagas e filtra as pontuações usando os IDs reais do PostgreSQL.
+- Python: `POST /predict`, serviço **experimental** na porta 8001, inicializado com classificador de regressão logística treinado em dados **sintéticos**. Este modelo **NÃO foi avaliado com usuários reais**.
+- Web/Mobile: consomem o endpoint Java já previsto em `docs/CONTRATO_API.md`, sem acessar o Python diretamente.
+- Modelo de produção / modelo do integrante de ML: **ainda pendente de integração/treinamento no repositório**.
+
+## Contrato interno (implementado)
+
+`POST http://127.0.0.1:8001/predict` (somente Spring deve chamar o Python):
 
 ```json
 {
-  "userId": "u-123",
-  "userInterests": ["musica", "caminhada"],
+  "userInterests": ["arte", "musica"],
   "city": "Aracaju",
-  "location": {"latitude": -10.94, "longitude": -37.06},
   "candidateEvents": [
-    {"id": "ev-01", "categoryId": "musica", "city": "Aracaju", "price": 0, "distanceKm": 3.2},
-    {"id": "ev-02", "categoryId": "arte", "city": "Lagarto", "price": 20, "distanceKm": 75.0}
+    {"id": "UUID-real-1", "categoryId": "arte", "city": "Aracaju", "price": 0, "distanceKm": null},
+    {"id": "UUID-real-2", "categoryId": "musica", "city": "Lagarto", "price": 20, "distanceKm": null}
   ]
 }
 ```
 
-Resposta proposta:
+Resposta, com valores **meramente ilustrativos**:
 
 ```json
 {
-  "modelVersion": "v1",
+  "modelVersion": "synthetic-logreg-v0",
   "scores": [
-    {"eventId": "ev-01", "probability": 0.88},
-    {"eventId": "ev-02", "probability": 0.23}
+    {"eventId": "UUID-real-1", "probability": 0.83},
+    {"eventId": "UUID-real-2", "probability": 0.49}
   ]
 }
 ```
 
-Spring Boot valida IDs, busca objetos de evento completos no PostgreSQL, remove eventos encerrados/inativos, combina escores e retorna `GET /api/recommendations` conforme `CONTRATO_API.md`.
+`GET /api/recommendations` no Spring devolve `{items: [{event, score, reason}], modelVersion}`. Em caso de indisponibilidade do Python: `{items: [], modelVersion: "unavailable"}`; sem candidatos elegíveis: `no-candidates`.
 
-A localização enviada é opcional: sem coordenadas, usa cidade ou distância desconhecida. **Não inventar distância para o usuário**. O modelo pode usar imputação/indicador de ausência quando necessário.
+O Java valida cada UUID, intervalo do score, duplicidade e se o evento está realmente elegível. O Python nunca recebe nome, e-mail, JWT, senha, idade nem ID pessoal. Nenhuma distância é inventada: fica `null` até haver coordenadas validadas.
 
-## Evidências para apresentação
+## Requisitos para o responsável pelo ML
 
-- Dataset (origem e tamanho), tratamento de dados, train/test split, features, métricas.
-- Demonstração de `POST /predict` e de `GET /api/recommendations` real.
-- Explicação do valor da IA para usuários 50+ e limites do treinamento.
-- Segurança, tratamento de dados pessoais e resultados sem certeza indevida.
+1. Registrar fonte e tamanho do dataset e o mecanismo de obtenção de dados, com privacidade e consentimento quando aplicável.
+2. Definir e justificar o rótulo-alvo, incluindo como tratar eventos não visualizados ou sem interação.
+3. Fazer splits de treino/validação/teste sem leakage; comparar com a heurística do modo DEMO (`frontend-web/src/domain/recommendations.js`).
+4. Apresentar precision, recall, F1, matriz de confusão e limitações do dataset, sem confundir métricas simuladas com métricas reais.
+5. Versionar pipeline + pré-processamento e fornecer serviço `POST /predict` compatível.
+6. Documentar métricas, comando de treino e teste, versões de dependências e evidências para o professor.
+7. A atualização do classificador pode ocorrer sem mudar Web/Mobile, mantendo `/predict` e mudando `modelVersion`.
+
+Consulte `machine-learning/README.md` e `backend/ETAPA_03K_ML.md` para comandos executáveis.

@@ -1,0 +1,7 @@
+# Modelos gerados com Python local: evite subir pickles/joblib não auditados.
+models/*.joblib
+models/training_report.json
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
