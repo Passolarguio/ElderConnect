@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
-import {ActivityIndicator,Image,StatusBar,StyleSheet,Text,View} from 'react-native';
-import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {ActivityIndicator,Image,Platform,StatusBar,StyleSheet,Text,useWindowDimensions,View} from 'react-native';
+import {SafeAreaProvider,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
@@ -15,11 +15,28 @@ import {Organizer,Publish} from './src/screens/Organizer';
 import OrganizerAttendees from './src/screens/OrganizerAttendees';
 import Profile from './src/screens/Profile';
 import {colors} from './src/theme';
+import {getTabBarLayout} from './src/accessibility/tabBarLayout';
 const Stack=createNativeStackNavigator(),Tab=createBottomTabNavigator();
 function Favorites(props){return <MyEvents {...props} kind="favorites"/>;}
 function Registrations(props){return <MyEvents {...props} kind="registrations"/>;}
-function MainTabs(){const {user}=useApp();const organizer=user?.role==='ORGANIZER';const settings={headerShown:false,tabBarActiveTintColor:colors.green,tabBarInactiveTintColor:'#879D8B',tabBarLabelStyle:{fontSize:10,fontWeight:'800'},tabBarStyle:{height:65,paddingTop:5,paddingBottom:7,borderTopColor:'#e5efe6',backgroundColor:'#fff'},tabBarIconStyle:{marginBottom:0}};
- const icon=emoji=>({color})=><Text style={{fontSize:23,color}}>{emoji}</Text>;
+function MainTabs(){
+ const {user}=useApp();
+ const organizer=user?.role==='ORGANIZER';
+ const insets=useSafeAreaInsets();
+ const {fontScale}=useWindowDimensions();
+ // SDK 54: a barra do Android pode ocupar uma area sobre o app (edge-to-edge).
+ // A altura fixa anterior (65px) fazia os botoes de sistema sobreporem as abas.
+ const settings={
+  headerShown:false,
+  tabBarActiveTintColor:colors.green,
+  tabBarInactiveTintColor:'#667E70',
+  tabBarLabelStyle:{fontSize:12,fontWeight:'800',marginTop:2},
+  tabBarStyle:{...getTabBarLayout(insets.bottom,fontScale,Platform.OS)},
+  tabBarItemStyle:{minHeight:56},
+  tabBarIconStyle:{marginBottom:0},
+  tabBarHideOnKeyboard:true
+ };
+ const icon=emoji=>({color})=><Text allowFontScaling={false} style={{fontSize:25,color}}>{emoji}</Text>;
  return <Tab.Navigator screenOptions={settings}>{organizer?<>
   <Tab.Screen name="Painel" component={Organizer} options={{tabBarIcon:icon('▤')}}/>
   <Tab.Screen name="Explorar" component={Explore} options={{tabBarIcon:icon('⌕')}}/>
