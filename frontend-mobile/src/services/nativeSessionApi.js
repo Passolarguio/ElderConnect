@@ -152,7 +152,8 @@ export function createNativeSessionApi({baseUrl,fetchImpl=globalThis.fetch,secur
     }),
     getEvents:()=>request('/events',{authenticated:false,retryAuth:false}),
     // Sem modelo de ML integrado: nao fingir recomendacoes geradas por IA.
-    getRecommendations:async()=>[],
+    
+getRecommendations:token=>request('/recommendations',{token}),
     getFavorites:token=>request('/users/me/favorites',{token}),
     toggleFavorite:(token,id,exists)=>request(`/users/me/favorites/${encodeURIComponent(id)}`,{
       method:exists?'DELETE':'POST',token

@@ -97,15 +97,32 @@ test('erro de rede no logout nao finge revogacao no backend',async()=>{
   assert.equal(f.map.get(MOBILE_REFRESH_KEY),'refresh-um');
 });
 
-test('favoritos, eventos e participantes usam a mesma API existente',async()=>{
+test('favoritos, eventos, participantes e recomendacoes usam a mesma API existente',async()=>{
   const f=fixture(async(url,opts)=>{
     if(url.endsWith('/api/events'))return ok([{id:'evento-1'}]);
     if(url.endsWith('/api/users/me/favorites'))return ok({eventIds:['evento-1']});
     if(url.endsWith('/api/events/evento-1/registrations'))return ok([{name:'Ana'}]);
+    if(url.endsWith('/api/recommendations')) {
+      assert.equal(opts.headers.Authorization, 'Bearer token');
+      return ok({
+        items: [
+          {
+            event: {id: 'evento-1'},
+            score: 0.9,
+            reason: 'Combina com seus interesses'
+          }
+        ],
+        modelVersion: 'synthetic-logreg-v0'
+      });
+    }
     throw new Error(url);
   });
   assert.equal((await f.api.getEvents())[0].id,'evento-1');
   assert.deepEqual((await f.api.getFavorites('token')).eventIds,['evento-1']);
   assert.equal((await f.api.getEventAttendees('token','evento-1'))[0].name,'Ana');
-  assert.deepEqual(await f.api.getRecommendations('token'),[]);
+  const recommendations = await f.api.getRecommendations('token');
+  assert.equal(recommendations.items.length, 1);
+  assert.equal(recommendations.items[0].event.id, 'evento-1');
+  assert.equal(recommendations.items[0].score, 0.9);
+  assert.equal(recommendations.modelVersion, 'synthetic-logreg-v0');
 });
